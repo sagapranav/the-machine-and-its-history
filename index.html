@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Machine &amp; Its History — A First-Principles Atlas of the World Economy</title>
+<meta name="description" content="A first-principles interactive atlas of the world economy — live yield curve, 5,000 years walked backwards, and a sovereign-debt simulator.">
+<meta property="og:title" content="The Machine & Its History">
+<meta property="og:description" content="The economy is a machine that turns energy into order, coordinated by ledgers of promises. An interactive first-principles atlas — from Sumerian temple ledgers to the $700T derivatives stack.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Machine & Its History">
+<meta name="twitter:description" content="A first-principles interactive atlas of the world economy. Charts, history, axioms, and a debt simulator you can run yourself.">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f2e8; --panel:#fffdf6; --panel2:#fbf7ec;
+  --ink:#221c12; --muted:#75695a; --faint:#9c8f7c;
+  --line:#e4dac4; --line2:#d4c8ad;
+  --gold:#9a6b1f; --gold-bright:#b8860b; --gold-dim:rgba(154,107,31,.12);
+  --ox:#8c3a2e; --teal:#2b6663; --navy:#3a4a6b; --green:#4a6741;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --mono:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.65;
+  background-image:radial-gradient(ellipse at 20% -10%, rgba(184,134,11,.05), transparent 50%),
+                   radial-gradient(ellipse at 90% 10%, rgba(43,102,99,.04), transparent 45%);}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:50;background:rgba(246,242,232,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line2)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:10px 28px}
+nav .brand{font-variant:small-caps;letter-spacing:.14em;font-size:13.5px;color:var(--gold);white-space:nowrap;margin-right:14px;font-weight:600}
+nav a{font-family:var(--serif);font-variant:small-caps;letter-spacing:.1em;font-size:13.5px;color:var(--muted);
+  text-decoration:none;padding:4px 10px;border-radius:3px;white-space:nowrap;border-bottom:2px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a.on{color:var(--ox);border-bottom-color:var(--ox)}
+
+/* ---------- hero ---------- */
+header{padding:84px 0 50px;text-align:center;border-bottom:1px solid var(--line2);
+  background:linear-gradient(180deg, rgba(184,134,11,.045), transparent 70%)}
+.kicker{font-variant:small-caps;letter-spacing:.34em;color:var(--gold);font-size:13px;margin-bottom:22px}
+h1{font-size:clamp(40px,6vw,64px);font-weight:500;line-height:1.08;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--ox)}
+.subtitle{max-width:680px;margin:26px auto 0;color:var(--muted);font-size:19px;font-style:italic;line-height:1.55}
+.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line2);
+  border:1px solid var(--line2);margin:48px auto 0;max-width:920px}
+.hero-stat{background:var(--panel);padding:20px 14px}
+.hero-stat .n{font-family:var(--mono);font-size:26px;color:var(--ink);font-weight:600;letter-spacing:-.02em}
+.hero-stat .n small{font-size:15px;color:var(--gold)}
+.hero-stat .l{font-variant:small-caps;letter-spacing:.12em;font-size:11.5px;color:var(--muted);margin-top:4px}
+.thesis{max-width:760px;margin:54px auto 0;font-size:21px;line-height:1.6;text-align:center}
+.thesis b{color:var(--ox);font-weight:600}
+
+/* ---------- sections ---------- */
+section{padding:74px 0 30px;border-bottom:1px solid var(--line)}
+.sec-num{font-family:var(--mono);color:var(--gold);font-size:13px;letter-spacing:.2em}
+h2{font-size:clamp(28px,4vw,40px);font-weight:500;margin:8px 0 6px;letter-spacing:-.01em}
+h2 .dash{color:var(--gold)}
+.sec-rule{width:64px;height:3px;background:var(--gold);margin:16px 0 26px}
+.lead{font-size:19.5px;line-height:1.66;max-width:820px;color:var(--ink)}
+.lead:first-letter{font-size:340%;float:left;line-height:.82;padding:6px 10px 0 0;color:var(--ox);font-weight:500}
+p{margin:14px 0;max-width:820px}
+h3{font-size:22px;font-weight:600;margin:38px 0 6px}
+h3 .tag{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.15em;display:block;margin-bottom:4px;font-weight:400}
+.note{font-size:14.5px;color:var(--muted);font-style:italic;max-width:780px}
+.pull{border-left:3px solid var(--gold);padding:6px 0 6px 22px;margin:30px 0;font-size:21px;font-style:italic;
+  line-height:1.55;color:#4a3f2e;max-width:720px}
+.pull b{color:var(--ox);font-style:normal}
+
+/* ---------- panels & figures ---------- */
+.panel{background:var(--panel);border:1px solid var(--line2);border-radius:4px;padding:24px;margin:26px 0;
+  box-shadow:0 1px 0 rgba(34,28,18,.04)}
+.fig-cap{font-size:13.5px;color:var(--muted);margin-top:14px;line-height:1.5;border-top:1px solid var(--line);padding-top:10px}
+.fig-cap b{color:var(--gold);font-variant:small-caps;letter-spacing:.08em}
+.chartbox{position:relative;height:340px}
+.chartbox.tall{height:400px}
+.chartbox.short{height:280px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+
+/* ---------- vital signs ---------- */
+.vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:1px;background:var(--line2);border:1px solid var(--line2)}
+.vital{background:var(--panel);padding:16px 14px;position:relative}
+.vital .v{font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:-.02em}
+.vital .v.warn{color:var(--ox)} .vital .v.ok{color:var(--teal)} .vital .v.gold{color:var(--gold)}
+.vital .k{font-variant:small-caps;letter-spacing:.1em;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.vital .m{font-size:12.5px;color:var(--faint);font-style:italic;margin-top:6px;line-height:1.4}
+.live-badge{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;padding:3px 10px;
+  border:1px solid var(--line2);border-radius:20px;color:var(--muted);margin-bottom:14px}
+.live-badge .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint);margin-right:6px}
+.live-badge.is-live .dot{background:#3f8f3f;box-shadow:0 0 0 3px rgba(63,143,63,.18)}
+
+/* ---------- pyramid ---------- */
+.pyr{display:flex;flex-direction:column;align-items:center;gap:5px;margin:10px 0}
+.pyr-row{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line2);
+  background:var(--panel2);padding:10px 18px;border-radius:3px;cursor:default;transition:all .18s;position:relative}
+.pyr-row:hover{background:var(--gold-dim);border-color:var(--gold);transform:translateX(4px)}
+.pyr-row .pl{font-size:15px;font-weight:600}
+.pyr-row .pv{font-family:var(--mono);font-size:15px;color:var(--gold);font-weight:600;margin-left:18px;white-space:nowrap}
+.pyr-row .pd{display:block;font-size:12.5px;color:var(--muted);font-weight:400;font-style:italic;margin-top:2px}
+
+/* ---------- hierarchy of money ---------- */
+.hier{display:flex;flex-direction:column;gap:0;margin:14px 0;border-left:3px solid var(--gold)}
+.hier-row{padding:13px 18px;border-bottom:1px dashed var(--line2)}
+.hier-row:last-child{border-bottom:none}
+.hier-row .ht{font-weight:600;font-size:15.5px}
+.hier-row .ht .hm{font-family:var(--mono);font-size:12px;color:var(--gold);margin-left:8px}
+.hier-row .hd{font-size:13.5px;color:var(--muted);font-style:italic}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:22px 0}
+.card{background:var(--panel);border:1px solid var(--line2);border-top:3px solid var(--gold);border-radius:3px;padding:18px}
+.card.ox{border-top-color:var(--ox)} .card.teal{border-top-color:var(--teal)} .card.navy{border-top-color:var(--navy)}
+.card h4{font-size:16.5px;margin-bottom:6px}
+.card h4 .cn{font-family:var(--mono);font-size:11px;color:var(--gold);display:block;letter-spacing:.18em;margin-bottom:5px}
+.card p{font-size:14px;color:#564c3d;margin:0;line-height:1.55}
+.card .cur{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line2);font-size:13px}
+.card .cur b{font-variant:small-caps;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+/* ---------- axioms ---------- */
+.axiom{display:grid;grid-template-columns:74px 1fr;gap:20px;margin:30px 0;align-items:start}
+.axiom .an{font-family:var(--serif);font-size:46px;color:var(--gold);line-height:1;font-style:italic;text-align:right;opacity:.85}
+.axiom h4{font-size:20px;margin-bottom:4px}
+.axiom .ast{font-style:italic;color:var(--ox);font-size:16.5px;margin-bottom:8px}
+.axiom p{font-size:15.5px;margin:8px 0;color:#3d3526}
+.axiom .gen{font-size:14px;background:var(--gold-dim);border-left:2px solid var(--gold);padding:8px 14px;margin-top:10px;border-radius:0 3px 3px 0}
+.axiom .gen b{font-variant:small-caps;letter-spacing:.08em;color:var(--gold);font-weight:600}
+@media(max-width:640px){.axiom{grid-template-columns:1fr}.axiom .an{text-align:left}}
+
+/* ---------- timeline ---------- */
+.tl{position:relative;margin:34px 0;padding-left:34px;border-left:2px solid var(--line2)}
+.era{position:relative;margin-bottom:14px}
+.era::before{content:'';position:absolute;left:-41px;top:20px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:3px solid var(--gold)}
+.era.break-era::before{border-color:var(--ox);background:var(--ox)}
+.era details{background:var(--panel);border:1px solid var(--line2);border-radius:4px}
+.era summary{cursor:pointer;padding:15px 20px;list-style:none;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.era summary::-webkit-details-marker{display:none}
+.era summary:hover{background:var(--panel2)}
+.era .yrs{font-family:var(--mono);font-size:13px;color:var(--gold);font-weight:600;min-width:118px}
+.era .ttl{font-size:17.5px;font-weight:600}
+.era .hint{font-size:13px;color:var(--faint);font-style:italic;margin-left:auto}
+.era .body{padding:4px 20px 18px;border-top:1px dashed var(--line2)}
+.era .body p{font-size:15px;margin:10px 0;color:#3d3526}
+.era .bequest{font-size:14px;background:rgba(43,102,99,.07);border-left:2px solid var(--teal);padding:8px 14px;border-radius:0 3px 3px 0;margin-top:8px}
+.era .bequest b{font-variant:small-caps;letter-spacing:.08em;color:var(--teal);font-weight:600}
+.era.break-era .ttl{color:var(--ox)}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:20px 0}
+th{font-variant:small-caps;letter-spacing:.1em;font-size:12.5px;color:var(--muted);text-align:left;
+  padding:9px 12px;border-bottom:2px solid var(--line2);font-weight:600}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td.mono{font-family:var(--mono);font-size:13.5px;white-space:nowrap}
+tr:hover td{background:rgba(184,134,11,.04)}
+td .sub{display:block;font-size:12.5px;color:var(--faint);font-style:italic}
+
+/* ---------- sliders / sim ---------- */
+.sim-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin:18px 0}
+.sim-ctl label{display:flex;justify-content:space-between;font-variant:small-caps;letter-spacing:.08em;
+  font-size:13px;color:var(--muted);margin-bottom:6px}
+.sim-ctl label b{font-family:var(--mono);color:var(--ox);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.preset{font-family:var(--serif);font-variant:small-caps;letter-spacing:.08em;font-size:13px;
+  background:var(--panel2);border:1px solid var(--line2);border-radius:20px;padding:5px 16px;cursor:pointer;color:var(--ink)}
+.preset:hover{border-color:var(--gold);background:var(--gold-dim)}
+.sim-read{font-size:15px;background:var(--panel2);border:1px solid var(--line2);border-radius:3px;padding:12px 18px;margin-top:6px}
+.sim-read b{font-family:var(--mono);color:var(--ox)}
+
+/* ---------- decision tree ---------- */
+.dtree{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:18px 0}
+.dnode{border:1px solid var(--line2);border-radius:4px;padding:16px;background:var(--panel)}
+.dnode .dt{font-weight:600;font-size:15.5px;margin-bottom:4px}
+.dnode .dp{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--gold);margin-bottom:6px}
+.dnode p{font-size:13.5px;color:#564c3d;margin:0;line-height:1.5}
+.dnode.hot{border-color:var(--ox);background:rgba(140,58,46,.05)}
+
+/* ---------- toggles ---------- */
+.toggle{display:inline-flex;border:1px solid var(--line2);border-radius:20px;overflow:hidden;margin-left:12px;vertical-align:middle}
+.toggle button{font-family:var(--serif);font-variant:small-caps;font-size:12.5px;letter-spacing:.08em;border:none;
+  background:transparent;padding:4px 14px;cursor:pointer;color:var(--muted)}
+.toggle button.on{background:var(--gold);color:#fff}
+
+/* ---------- reading ---------- */
+.shelf{columns:2;column-gap:40px;font-size:15px}
+@media(max-width:760px){.shelf{columns:1}}
+.shelf .bk{break-inside:avoid;margin-bottom:13px;padding-left:14px;border-left:2px solid var(--line2)}
+.shelf .bk b{font-weight:600}
+.shelf .bk i{color:var(--muted);font-size:13.5px;display:block}
+
+footer{padding:50px 0 80px;color:var(--muted);font-size:13.5px;line-height:1.7}
+footer h4{font-variant:small-caps;letter-spacing:.14em;color:var(--gold);font-size:13px;margin-bottom:10px}
+.fin{font-family:var(--serif);font-style:italic;text-align:center;font-size:15px;margin-top:40px;color:var(--faint)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="brand">The Machine &amp; Its History</span>
+  <a href="#now">Now</a><a href="#machine">The Machine</a><a href="#axioms">Axioms</a>
+  <a href="#backwards">Backwards</a><a href="#patterns">Patterns</a><a href="#breaks">Breaks</a>
+  <a href="#forward">Forward</a><a href="#deeper">Deeper</a>
+</div></nav>
+
+<header><div class="wrap">
+  <div class="kicker">A First-Principles Atlas of the World Economy · June 2026</div>
+  <h1>The Machine<br>&amp; <em>Its History</em></h1>
+  <p class="subtitle">From temple ledgers in Sumer to a $700-trillion derivatives stack — one connected system,
+  read forward from physics and backward from this morning's yield curve.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="n">$123<small>T</small></div><div class="l">Gross world product / yr</div></div>
+    <div class="hero-stat"><div class="n">$353<small>T</small></div><div class="l">Global debt · 305% of GDP</div></div>
+    <div class="hero-stat"><div class="n">8.12<small>B</small></div><div class="l">Humans coordinating</div></div>
+    <div class="hero-stat"><div class="n">~630<small> EJ</small></div><div class="l">Primary energy burned / yr</div></div>
+  </div>
+  <p class="thesis">The economy is a machine that turns <b>energy into order</b>, coordinated by
+  <b>ledgers of promises</b>. Everything else — money, banks, bonds, derivatives, central banks, growth itself —
+  is scaffolding around those two facts. This atlas starts from the machine as it runs today, strips it to its
+  axioms, then walks backward through every layer of its construction.</p>
+</div></header>
+<!-- ============ I. NOW ============ -->
+<section id="now"><div class="wrap">
+  <div class="sec-num">I.</div>
+  <h2>The Present State <span class="dash">—</span> Reading the Tape</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">June 2026 is not a random page of history; it is an unusually legible one. A war in the
+  Middle East has produced what the World Bank calls the largest oil-supply disruption on record, and that
+  energy shock is striking a system already carrying $353&nbsp;trillion of debt — 305% of world output. US inflation
+  has re-accelerated to 4.2%, the highest since 2023, while the Federal Reserve sits frozen at 3.50–3.75%,
+  caught between an inflation it cannot chase and a debt structure that cannot tolerate the chase. The
+  thirty-year Treasury yields above 5%. Gold touched an all-time high of $5,589 in January. Each of these
+  numbers is a sentence in a language this atlas teaches.</p>
+
+  <h3><span class="tag">VITAL SIGNS · UNITED STATES CORE OF THE SYSTEM</span>Six numbers, six meanings</h3>
+  <div class="live-badge" id="liveBadge"><span class="dot"></span><span id="liveText">EMBEDDED SNAPSHOT · JUN 10 2026</span></div>
+  <div class="vitals">
+    <div class="vital"><div class="k">Fed funds</div><div class="v gold" id="vFF">3.50–3.75%</div>
+      <div class="m">The price of overnight money — the system's master dial, now pinned between two mandates.</div></div>
+    <div class="vital"><div class="k">CPI inflation (yoy)</div><div class="v warn" id="vCPI">+4.2%</div>
+      <div class="m">The rate at which the unit of account is being diluted. The one price of money currently failing.</div></div>
+    <div class="vital"><div class="k">Unemployment</div><div class="v ok" id="vU">4.3%</div>
+      <div class="m">Slack in human capacity. Still low — which is why this counts as stagflation risk, not recession.</div></div>
+    <div class="vital"><div class="k">UST 10-year</div><div class="v" id="v10">4.55%</div>
+      <div class="m">The price of a decade. The discount rate against which every asset on Earth is marked.</div></div>
+    <div class="vital"><div class="k">2s10s spread</div><div class="v" id="vSpread">+42 bp</div>
+      <div class="m">The cycle clock. Re-steepened after the great inversion of 2022–24 — historically a late-cycle tell.</div></div>
+    <div class="vital"><div class="k">UST 30-year</div><div class="v warn" id="v30">5.03%</div>
+      <div class="m">The fiscal verdict. Above 5%, the market is charging a premium to fund the state for a generation.</div></div>
+  </div>
+
+  <div class="grid2" style="margin-top:30px">
+    <div class="panel">
+      <div class="chartbox"><canvas id="chartCurve"></canvas></div>
+      <div class="fig-cap"><b>Fig. 1 — The Treasury yield curve, live.</b> The single most information-dense
+      object in finance: eleven prices of time, set daily by the deepest market in history. Its current shape —
+      cheap short money, expensive long money — says the market expects rate cuts <i>and</i> doubts the
+      long-run fiscal-inflation picture simultaneously.</div>
+    </div>
+    <div class="panel">
+      <div class="chartbox"><canvas id="chartCPI"></canvas></div>
+      <div class="fig-cap"><b>Fig. 2 — US inflation, live.</b> Year-over-year CPI. The 2021–23 wave never
+      fully resolved before the 2026 energy shock (+23.5% yoy energy prices) reignited it. Two inflation waves
+      within five years is the classic 1970s signature — the first wave teaches expectations, the second
+      exploits them.</div>
+    </div>
+  </div>
+
+  <h3><span class="tag">THE CONFIGURATION</span>Why this exact moment is historically legible</h3>
+  <p>Strip away the headlines and June 2026 is a controlled experiment that history has run before. The
+  ingredients: <b>(1)</b> an exogenous energy-supply shock (Hormuz disruptions cut ~10 million barrels/day at
+  the worst; Brent is forecast to average $86 in 2026, up from $69); <b>(2)</b> a sovereign carrying ~127% of
+  GDP in gross debt and adding ~$3 trillion a year; <b>(3)</b> a central bank that already spent its
+  credibility ammunition in 2021–23 and cut rates through 2025 into the shock; <b>(4)</b> asset markets priced
+  for an AI productivity miracle (S&amp;P&nbsp;500 ≈ 7,385) sitting on top of all of it.</p>
+  <p>This is the 1940s balance sheet wearing 1970s clothes. The 1940s say: when debt is this high, the
+  sovereign's dominant strategy is to hold rates below inflation and quietly melt the debt — <i>financial
+  repression</i>. The 1970s say: when energy shocks meet accommodative money, inflation compounds until someone
+  is willing to break the economy to stop it. The defining macro question of the late 2020s is which decade
+  wins. Gold making an all-time high <i>while real yields are positive</i> — a combination that broke the
+  pre-2022 valuation models — is the market voting, tentatively, for the 1940s.</p>
+  <div class="pull">Bull markets are born in <b>credit</b>, mature in <b>earnings</b>, and die in
+  <b>inflation</b>. Sovereign debt regimes are born in <b>war</b>, mature in <b>repression</b>, and die in
+  <b>reset</b>. We are late in both clocks at once.</div>
+</div></section>
+
+<!-- ============ II. THE MACHINE ============ -->
+<section id="machine"><div class="wrap">
+  <div class="sec-num">II.</div>
+  <h2>The Machine <span class="dash">—</span> How the Current System Actually Works</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">Most confusion about the modern economy dissolves under one principle: <b>it is balance
+  sheets all the way down.</b> Every financial asset is, simultaneously, someone else's liability. Your deposit
+  is the bank's debt. The bank's reserves are the Fed's debt. The Treasury bond is the state's debt against
+  future taxes. Follow any financial claim far enough and you arrive either at another promise — or at one of
+  the few things that are nobody's liability: energy, land, machines, knowledge, gold. The financial system is
+  a vast inverted pyramid of promises balanced on that narrow base of real things.</p>
+
+  <div class="grid2">
+    <div>
+      <h3><span class="tag">EXTER'S INVERTED PYRAMID · 2026 MAGNITUDES</span>The stack of claims</h3>
+      <p style="font-size:15px">Hover each layer. Higher layers are larger, more leveraged, and more
+      promise-like; lower layers are smaller, scarcer, and more final. In calm times capital climbs the pyramid
+      chasing yield. In panics it descends, seeking assets that are no one's liability — which is why crises
+      look like everyone trying to fit through the same small door at the bottom.</p>
+      <div class="pyr" id="pyramid">
+        <div class="pyr-row" style="width:100%"><span class="pl">Derivatives (notional)<span class="pd">Contracts on contracts — mostly rate &amp; FX swaps; netted exposure is far smaller, but notional measures the system's interconnection</span></span><span class="pv">≈ $730T</span></div>
+        <div class="pyr-row" style="width:88%"><span class="pl">Real estate<span class="pd">The largest store of human wealth — and the standard collateral against which credit is conjured</span></span><span class="pv">≈ $380T</span></div>
+        <div class="pyr-row" style="width:80%"><span class="pl">Global debt — all borrowers<span class="pd">Governments ≈$105T · corporates ≈$100T · financials ≈$82T · households ≈$66T (IIF)</span></span><span class="pv">≈ $353T</span></div>
+        <div class="pyr-row" style="width:62%"><span class="pl">Listed equities<span class="pd">Claims on future profits — the residual, most junior claim on the real economy</span></span><span class="pv">≈ $135T</span></div>
+        <div class="pyr-row" style="width:52%"><span class="pl">Broad money (M2-type)<span class="pd">Mostly commercial-bank deposits — i.e., private bank IOUs that we treat as money</span></span><span class="pv">≈ $135T</span></div>
+        <div class="pyr-row" style="width:30%"><span class="pl">Central-bank money<span class="pd">Reserves + currency. The Fed's slice: $6.7T balance sheet, down from the 2022 peak of ~$9T</span></span><span class="pv">≈ $30T</span></div>
+        <div class="pyr-row" style="width:18%"><span class="pl">All gold ever mined<span class="pd">~216,000 tonnes. Nobody's liability, no yield, no counterparty — the system's ancient exit door</span></span><span class="pv">≈ $29T</span></div>
+      </div>
+      <p class="note">Layers are not additive — they are claims at different seniorities on the same underlying
+      real economy. That is precisely the point: a ~$123T/yr flow of real output is asked to validate a
+      multi-quadrillion-dollar gross web of promises.</p>
+    </div>
+    <div>
+      <h3><span class="tag">THE HIERARCHY OF MONEY</span>Moneyness is a spectrum, and it breathes</h3>
+      <p style="font-size:15px">"Money" is not one thing; it is a hierarchy of IOUs ranked by who issues them.
+      The hierarchy expands in booms — repo, money-market funds, stablecoins all start to "feel like money" —
+      and snaps back violently in busts, when only the top layers still settle debts. Every financial crisis of
+      the last 300 years is, mechanically, a sudden contraction of this hierarchy.</p>
+      <div class="hier">
+        <div class="hier-row"><div class="ht">Gold &amp; final commodity money <span class="hm">NO ONE'S LIABILITY</span></div>
+          <div class="hd">Settles between states when trust fails. Central banks have been net buyers ~1,000t/yr since 2022 — a quiet vote on the layers below.</div></div>
+        <div class="hier-row"><div class="ht">Central-bank money <span class="hm">STATE LIABILITY</span></div>
+          <div class="hd">Reserves and cash. The only money banks settle in. Created by decree; constrained only by inflation and politics.</div></div>
+        <div class="hier-row"><div class="ht">Bank deposits <span class="hm">BANK LIABILITY</span></div>
+          <div class="hd">What you call money. A private IOU made spendable by deposit insurance and the central-bank backstop.</div></div>
+        <div class="hier-row"><div class="ht">Shadow / market money <span class="hm">PROMISES ABOUT PROMISES</span></div>
+          <div class="hd">Repo, money-market funds, commercial paper, eurodollars, stablecoins. The marginal funding of the modern system — and the layer that fails first (2008, 2019, 2020, 2023).</div></div>
+      </div>
+      <h3 style="margin-top:30px"><span class="tag">CREDIT CREATION</span>Loans create deposits — not the reverse</h3>
+      <p style="font-size:15px">The textbook fable says banks collect savings, then lend them out. The
+      operational truth (conceded by the Bank of England in 2014) is the opposite: when a bank lends, it
+      <i>types a new deposit into existence</i>. Money supply is the byproduct of credit decisions. The binding
+      constraints are bank capital, borrower demand, and perceived risk — not reserves. Drag the capital ratio:</p>
+      <div class="sim-ctl" style="margin:14px 0">
+        <label>Bank equity capital ratio <b id="capRead">8%</b></label>
+        <input type="range" id="capSlider" min="3" max="15" value="8" step="0.5">
+      </div>
+      <div class="sim-read" id="capOut">At an 8% capital ratio, <b>$1</b> of bank equity can support
+      <b>$12.50</b> of new credit — and therefore $12.50 of new money. The money supply is leveraged optimism.</div>
+    </div>
+  </div>
+
+  <h3><span class="tag">THE DOLLAR SYSTEM</span>One currency, everyone's problem</h3>
+  <p>The world economy runs on a currency issued by one country but used by all of them. Roughly half of
+  global trade invoicing, ~57% of official reserves, and the overwhelming share of FX turnover (~$7.5T
+  <i>per day</i>, BIS) run through the dollar. Beyond America's borders floats a vast <b>eurodollar system</b> —
+  dollar deposits and loans (≈$13T of credit to non-US, non-bank borrowers alone) created by foreign banks with no
+  Fed backstop except discretionary swap lines. This architecture grants the US its "exorbitant privilege"
+  (borrowing in the currency it prints) and exports US monetary policy to everyone (a Fed hike is a margin call
+  on the planet). It also creates the system's signature instability: the world structurally owes dollars it
+  cannot print, so every global panic is, at bottom, a dollar short squeeze.</p>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="chartbox short"><canvas id="chartReserves"></canvas></div>
+      <div class="fig-cap"><b>Fig. 3 — Composition of official FX reserves, Q4 2025 (IMF COFER).</b>
+      The dollar's 56.8% is dominant but at a multi-decade low. Note what is <i>not</i> rising much: the euro
+      and renminbi. The diversification is going to gold and small currencies — a hedge against the system, not
+      a successor to it.</div>
+    </div>
+    <div class="panel">
+      <div class="chartbox short"><canvas id="chartDollarShare"></canvas></div>
+      <div class="fig-cap"><b>Fig. 4 — Dollar share of reserves, 1999–2026.</b> From 71% to 56.8%: erosion, not
+      collapse — about half a point a year. Reserve status historically dies slowly, then suddenly; sterling's
+      "suddenly" took two world wars and a sterling crisis. Watch the slope, not the level.</div>
+    </div>
+  </div>
+
+  <h3><span class="tag">POZSAR'S FOUR PRICES OF MONEY</span>The complete dashboard of monetary health</h3>
+  <p style="font-size:15px;max-width:820px">Any monetary system can be audited with four prices. When all four
+  are stable, money is invisible. Each crisis is a failure of (at least) one:</p>
+  <div class="cards">
+    <div class="card teal"><h4><span class="cn">PRICE I</span>Par</h4>
+      <p>One bank-dollar = one Fed-dollar, always. Fails in bank runs (2008, SVB 2023).</p>
+      <div class="cur"><b>Now:</b> Holding. Deposit flight quiet; money funds calm.</div></div>
+    <div class="card teal"><h4><span class="cn">PRICE II</span>Interest</h4>
+      <p>The price of money tomorrow. Fails when the curve stops clearing — repo seizures, term-premium spikes.</p>
+      <div class="cur"><b>Now:</b> Strained. 30Y &gt; 5% = the market repricing fiscal risk.</div></div>
+    <div class="card ox"><h4><span class="cn">PRICE III</span>Exchange</h4>
+      <p>The price of foreign money. Fails in EM crises and reserve transitions.</p>
+      <div class="cur"><b>Now:</b> Drifting. Reserve share eroding; gold accumulating in its place.</div></div>
+    <div class="card ox"><h4><span class="cn">PRICE IV</span>Price level</h4>
+      <p>The price of money in goods. The slowest, most political price — and the ultimate escape valve.</p>
+      <div class="cur"><b>Now:</b> Failing. 4.2% and re-accelerating on the energy shock.</div></div>
+  </div>
+  <div class="pull">A useful compression of this entire section: <b>money is memory</b> — a distributed ledger
+  of who has contributed what and who may claim what. Banks write entries, central banks guard the unit,
+  inflation is the ledger quietly rewriting itself, and gold is what people hold when they stop trusting the
+  scribes.</div>
+</div></section>
+<!-- ============ III. AXIOMS ============ -->
+<section id="axioms"><div class="wrap">
+  <div class="sec-num">III.</div>
+  <h2>First Principles <span class="dash">—</span> Seven Axioms Beneath Everything</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">Strip away every institution — the Fed, the banks, the markets, money itself — and ask what
+  remains. What remains are seven facts that would re-derive the whole system if you deleted it and waited.
+  Economics is usually taught as a pile of models; it is better understood as the consequences of these axioms
+  colliding at scale.</p>
+
+  <div class="axiom"><div class="an">i</div><div>
+    <h4>The economy is thermodynamic before it is financial</h4>
+    <div class="ast">All economic activity is energy transformed into ordered matter and services, at some efficiency.</div>
+    <p>A barrel of oil contains ~4.5 years of one human's manual labor. The industrial revolution was not, at
+    root, a financial or even technological event — it was the moment humanity switched from harvesting
+    current solar flow (crops, wood, muscle) to spending a fossil stock of ancient sunlight. Every unit of GDP
+    has an energy cost; efficiency improves (~1%/yr) but has never decoupled outright. This is why the 2026
+    oil shock instantly became inflation: energy is not <i>an</i> input, it is the input of inputs.</p>
+    <div class="gen"><b>Generative use:</b> when any forecast implies output growing while net energy available
+    to the economy shrinks, demand to see the efficiency miracle line-by-line. Energy is the hard budget
+    constraint that financial abstraction conceals.</div>
+  </div></div>
+
+  <div class="axiom"><div class="an">ii</div><div>
+    <h4>Wealth is coordination</h4>
+    <div class="ast">Almost everything valuable is made by strangers cooperating at scales no one comprehends.</div>
+    <p>No one on Earth knows how to make a pencil — Leonard Read's old point — let alone a semiconductor fab.
+    Prosperity is less a stock of stuff than a <i>network state</i>: the division of labor held together by
+    prices, contracts, firms, and trust. This is why wars, tariffs, and pandemics destroy wealth so much faster
+    than they destroy factories — they sever coordination, and coordination is the wealth. Adam Smith's deepest
+    line is still the operating manual: the division of labor is limited by the extent of the market.</p>
+    <div class="gen"><b>Generative use:</b> globalization and deglobalization are not policy preferences; they
+    are moves up and down the coordination curve, with arithmetic consequences for productivity. Price any
+    "decoupling" story as a coordination tax.</div>
+  </div></div>
+
+  <div class="axiom"><div class="an">iii</div><div>
+    <h4>Money is a ledger, and credit came first</h4>
+    <div class="ast">Money is transferable memory of contribution; coins and bills are just portable ledger entries.</div>
+    <p>The anthropological record (Graeber's <i>Debt</i>) shows no barter economies awaiting the invention of
+    coin. It shows ledgers: Sumerian temples recording grain debts five thousand years ago, tally sticks,
+    credit lines between neighbors. Coinage (Lydia, ~600 BCE) and paper were technologies for making ledger
+    entries portable among strangers. Seen this way, nothing about 1971 (money with no backing) or stablecoins
+    is conceptually new — the ledger simply keeps changing its substrate: clay, metal, paper, database. The
+    only real question about any money is: <i>who keeps the ledger, and what stops them from cheating?</i></p>
+    <div class="gen"><b>Generative use:</b> evaluate every monetary technology and policy — CBDCs, crypto, QE,
+    sanctions — as a change in ledger governance. Sanctions on reserves taught every central bank that the
+    ledger has an owner; the gold bid since 2022 is the direct consequence.</div>
+  </div></div>
+
+  <div class="axiom"><div class="an">iv</div><div>
+    <h4>Interest is the price of time; debt moves consumption across it</h4>
+    <div class="ast">A loan is a claim on someone's future output, priced by impatience, risk, and the productivity of waiting.</div>
+    <p>Debt lets societies pull the future forward — build the railway now, repay from its traffic later. It is
+    civilization's time machine, and it works beautifully while borrowed funds earn more than they cost. The
+    700-year decline of real interest rates (Fig. 6) is among the most stable trends in all of economic
+    history; the post-2022 surge in long rates is either noise or the most important macro break of our era.
+    The entire fate of a debt stock compresses into one inequality: <b>r vs g</b> — if the interest rate
+    exceeds the growth rate, debt compounds on its own, and someone must eventually be defaulted on, taxed,
+    or inflated away.</p>
+    <div class="gen"><b>Generative use:</b> for any debtor — household, firm, sovereign — compute r−g before
+    reading anything else. It tells you whether time is their ally or their creditor.</div>
+  </div></div>
+
+  <div class="axiom"><div class="an">v</div><div>
+    <h4>Growth has exactly three sources</h4>
+    <div class="ast">Output = people × hours × output-per-hour. Everything else is commentary on the third term.</div>
+    <p>Productivity, in turn, decomposes into energy harnessed, technology, and the institutions that let ideas
+    recombine. For ~10,000 years growth ran at ~0.05%/yr and Malthus ruled: every gain was eaten by population.
+    Since ~1820, ~1.5–2%/yr compounding — a 30–40× rise in real income per person. The demographic engine is
+    now reversing across China, Europe, and East Asia, which means the burden of all future growth falls on
+    productivity — which is precisely why markets are betting trillions that AI is the next general-purpose
+    technology, and why that bet is system-critical rather than sectoral.</p>
+    <div class="gen"><b>Generative use:</b> decompose every growth claim into bodies, hours, and productivity.
+    A country whose workforce shrinks 1%/yr needs 1% more productivity growth just to stand still — that is
+    Japan's last 30 years, and China's next 30.</div>
+  </div></div>
+
+  <div class="axiom"><div class="an">vi</div><div>
+    <h4>Institutions are the operating system</h4>
+    <div class="ast">The same humans, resources, and technology produce wildly different wealth under different rules.</div>
+    <p>North and South Korea is the controlled experiment: one peninsula, one people, two rule-sets, a 20×
+    income gap. Property rights, contract enforcement, and constraints on expropriation determine whether
+    surplus is reinvested or hidden. Crucially, institutions decay — successful systems accumulate
+    rent-seekers, and elites who profit from the current rules block the creative destruction that renews
+    growth (Olson's law of stable societies). Much of "the rise and fall of nations" is just this software
+    aging.</p>
+    <div class="gen"><b>Generative use:</b> when capital flees a country, or its risk premium jumps, look for
+    the institutional event before the economic one. Markets price rule-changes faster than rules change.</div>
+  </div></div>
+
+  <div class="axiom"><div class="an">vii</div><div>
+    <h4>The economy is reflexive — it runs on beliefs about itself</h4>
+    <div class="ast">Unlike physics, the system's expectations change the system. There is no neutral observer.</div>
+    <p>A believed bank run empties the bank. Believed inflation sets wages that cause inflation. Believed AI
+    productivity builds the data centers that may produce it. This is Soros's reflexivity and Minsky's
+    instability in one frame: stability breeds the confidence that breeds the leverage that breeds the
+    collapse. It is why economies overshoot in both directions, why credibility is a central bank's only real
+    asset, and why no purely mechanical model of the economy can ever be complete — the model, once believed,
+    becomes a force inside the thing it models.</p>
+    <div class="gen"><b>Generative use:</b> for every trend, ask what belief sustains it and what evidence
+    would break the belief. Regime changes happen when a load-bearing belief — "inflation is dead",
+    "house prices only rise", "the Fed has our back" — meets disconfirming data it can no longer absorb.</div>
+  </div></div>
+
+  <div class="panel">
+    <div class="chartbox"><canvas id="chartEnergy"></canvas></div>
+    <div class="fig-cap"><b>Fig. 5 — Axiom I in one picture: world primary energy use and world GDP,
+    1820–2026 (log scale).</b> Two centuries, two curves, one shape. The gap between them widens slowly —
+    that is efficiency — but the coupling has never broken. Stylized from Smil, Maddison Project, and IEA-type
+    estimates.</div>
+  </div>
+</div></section>
+
+<!-- ============ IV. BACKWARDS ============ -->
+<section id="backwards"><div class="wrap">
+  <div class="sec-num">IV.</div>
+  <h2>Moving Backwards <span class="dash">—</span> Excavating the Present</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">The economy of 2026 is an archaeological site. Every layer of the current system was poured
+  in a specific crisis and never removed: the IMF is wet 1944 concrete, the petrodollar is 1974, the central
+  bank backstop of everything is 2008, fiscal-monetary fusion is 2020. Walking backward from today, each era
+  answers one question: <i>what did it bequeath to the machine you just read about?</i> Click each stratum.</p>
+
+  <div class="tl">
+    <div class="era"><details open><summary><span class="yrs">2020 – 2026</span><span class="ttl">Fiscal Dominance &amp; the Return of Scarcity</span><span class="hint">the layer being poured now</span></summary><div class="body">
+      <p>The pandemic fused fiscal and monetary policy: governments spent ~10–25% of GDP, central banks bought
+      the bonds. The result — the first real inflation in forty years — ended the 2010s assumption that money
+      could be created without consequence. Then came the sequels: tariff walls, the AI capital-expenditure
+      boom (hundreds of billions a year into data centers and chips — the largest private infrastructure build
+      since the railroads), record central-bank gold buying after Russian reserves were frozen in 2022, and now
+      the 2026 Iran war's energy shock. The deep change: markets stopped pricing the central bank as the only
+      protagonist and started pricing <i>the treasury</i> — term premiums returned, and the 30-year yield became
+      the most-watched number in the world again.</p>
+      <div class="bequest"><b>Bequest to the present:</b> the working regime itself — high structural deficits,
+      inflation as a recurring rather than vanquished phenomenon, weaponized money, and an economy levered to
+      one technological bet.</div>
+    </div></details></div>
+
+    <div class="era"><details><summary><span class="yrs">2008 – 2020</span><span class="ttl">The QE Experiment</span><span class="hint">money for nothing, inflation in assets only</span></summary><div class="body">
+      <p>Lehman's failure revealed that the shadow money hierarchy (repo, money funds) had grown systemic
+      without a backstop. The response rewrote central banking: zero rates for seven years, balance sheets
+      quintupled, the central bank as market-maker of last resort for <i>everything</i>. Consumer inflation
+      never came — QE swaps bonds for reserves and the money mostly stayed inside asset markets — but asset
+      inflation was spectacular, and with it wealth inequality, populism, and a corporate sector retrained to
+      borrow at zero to buy back its own shares. Secular stagnation was the era's self-diagnosis; in hindsight
+      much of it was demographics plus debt overhang plus China exporting deflation.</p>
+      <div class="bequest"><b>Bequest:</b> the universal backstop assumption (the "Fed put"), $300T+ of global
+      debt priced off near-zero rates — duration risk that detonated in 2022–23 — and a generation of
+      valuations calibrated to free money.</div>
+    </div></details></div>
+
+    <div class="era"><details><summary><span class="yrs">1971 – 2008</span><span class="ttl">Pure Fiat &amp; the Financialization of Everything</span><span class="hint">money becomes pure promise</span></summary><div class="body">
+      <p>Nixon's 1971 gold-window closure made every currency on Earth, for the first time in history, an
+      unbacked promise floating against other unbacked promises. The 1970s were the chaotic adolescence —
+      double-digit inflation, oil embargoes, the petrodollar deal recycling OPEC surpluses into Treasuries.
+      Volcker's 20% rates (1980–82) established the new anchor: not metal, but credible willingness to inflict
+      recessions. What followed was a 40-year disinflationary boom — the Great Moderation — supercharged by
+      China's entry (the largest one-time labor-supply shock ever), and an explosion of financial engineering:
+      derivatives from ~zero to hundreds of trillions notional, securitization, the eurodollar system going
+      planetary. Finance grew from ~3% to ~8% of US GDP — the economy learned to manufacture claims faster
+      than it manufactured things.</p>
+      <div class="bequest"><b>Bequest:</b> the fiat architecture itself, the credibility-based anchor now being
+      stress-tested, the derivatives stack, and the China–US symbiosis currently being unwound.</div>
+    </div></details></div>
+
+    <div class="era"><details><summary><span class="yrs">1944 – 1971</span><span class="ttl">Bretton Woods &amp; the Managed Golden Age</span><span class="hint">the dollar's coronation</span></summary><div class="body">
+      <p>At Mount Washington, 44 nations pegged everything to the dollar and the dollar to gold at $35/oz —
+      with the IMF and World Bank as system administrators. Capital controls were the norm, finance was
+      deliberately boring, and the real economy had its best quarter-century ever: ~5% global growth,
+      reconstruction, mass middle classes. The flaw was structural (Triffin's dilemma): the world needed
+      ever-more dollars for trade, but every dollar printed made the gold peg less credible. By 1971 foreign
+      claims dwarfed the gold and the peg died of arithmetic, not malice. Note the era's other lesson, nearly
+      forgotten: the US exited its WWII debt (119% of GDP → ~30%) not by repaying it but by capping rates
+      below inflation for years — the financial-repression playbook now back on the table.</p>
+      <div class="bequest"><b>Bequest:</b> dollar centrality, the IMF/World Bank machinery, and the proof —
+      filed away for the 2030s — that big sovereign debts are melted, not paid.</div>
+    </div></details></div>
+
+    <div class="era"><details><summary><span class="yrs">1870 – 1944</span><span class="ttl">Gold Standard, Globalization I, and the Catastrophe</span><span class="hint">the system builds, then burns</span></summary><div class="body">
+      <p>The classical gold standard (~1870–1914) delivered the first truly global economy — price stability,
+      free capital flows, trade shares not seen again until the 1990s — at the cost of a brutal rule: external
+      balance over domestic employment, deflations endured rather than printed away. The World Wars and the
+      Depression destroyed it. The interwar attempt to restore gold at prewar parities gave the world the
+      deflationary spiral of the 1930s; countries recovered in the exact order they abandoned gold. Out of the
+      wreckage came the modern toolkit: central banks as macro managers, deposit insurance, fiscal stabilizers,
+      and Keynes's insight that demand itself can fail and must sometimes be manufactured.</p>
+      <div class="bequest"><b>Bequest:</b> the entire intellectual operating system of modern policy — born of
+      the oath "never deflation again," which quietly hard-codes the system's inflationary bias.</div>
+    </div></details></div>
+
+    <div class="era break-era"><details><summary><span class="yrs">1700 – 1870</span><span class="ttl">⚡ The Industrial Break — Escape from Malthus</span><span class="hint">the only true discontinuity</span></summary><div class="body">
+      <p>For all prior history, income per person was flat: ~$450–650/yr (1990 dollars) whether you lived in
+      Roman Gaul or Ming China, because every productivity gain became more people, not richer people. Around
+      1800 in Britain the trap broke — coal (stored solar capital), steam (heat into work), and an
+      institutional stack (patents, joint-stock companies, the Bank of England, Enlightenment science) that let
+      gains compound faster than population could absorb them. Within a century, humanity's oldest equilibrium
+      — subsistence — was gone in the industrializing world. Every chart in this atlas with a hockey-stick
+      shape is downstream of this one event.</p>
+      <div class="bequest"><b>Bequest:</b> growth itself — the expectation, now load-bearing in every pension,
+      bond, and political promise, that each generation is richer than the last. Modern finance is a machine
+      for borrowing against that expectation.</div>
+    </div></details></div>
+
+    <div class="era"><details><summary><span class="yrs">1500 – 1700</span><span class="ttl">Capitalism Assembles Its Toolkit</span><span class="hint">the corporation, the exchange, the central bank</span></summary><div class="body">
+      <p>Atlantic trade demanded financial technology for risk-sharing at scale, and Europe invented it in a
+      rush: the joint-stock corporation (Dutch East India Co., 1602 — permanent capital, tradable shares,
+      limited liability), the stock exchange (Amsterdam), and the public-debt central bank (Bank of England,
+      1694 — founded explicitly to fund war, a fact worth remembering whenever central banking is described as
+      apolitical). Spain ran the era's monetary experiment: American silver flooded in, prices tripled, and
+      Spain — owning the "money" but not the production — hollowed out. The first demonstration that money is
+      not wealth; productive capacity is.</p>
+      <div class="bequest"><b>Bequest:</b> the corporation, tradable securities, national debt as an
+      instrument, and central banking — i.e., most of Section II's cast of characters.</div>
+    </div></details></div>
+
+    <div class="era"><details><summary><span class="yrs">3000 BCE – 1500</span><span class="ttl">The Malthusian Deep Time</span><span class="hint">ledgers before coins, empires on grain</span></summary><div class="body">
+      <p>Agriculture created storable surplus; surplus created cities, specialists, states — and accounting.
+      Writing itself was invented (Sumer, ~3200 BCE) to record debts of grain and silver; interest predates
+      coinage by two millennia. Coined money (Lydia ~600 BCE) was a state technology for paying soldiers and
+      collecting taxes. Rome ran a monetary union and debased its silver denarius from ~95% to ~5% purity over
+      two centuries — the first documented great inflation, driven by the eternal motive: military spending
+      beyond tax capacity. Across all of it, the iron constancy: energy from muscle and sun, growth ~0%,
+      income at subsistence. Civilization rose and fell <i>within</i> the trap, never out of it.</p>
+      <div class="bequest"><b>Bequest:</b> money-as-ledger, interest, taxation, debasement — the full
+      monetary genome. Nothing in crypto or QE would surprise a Babylonian temple accountant for long.</div>
+    </div></details></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="chartbox tall"><canvas id="chartHockey"></canvas>
+      </div>
+      <div style="margin-top:8px;text-align:right"><span class="toggle"><button id="hkLog" class="on">log</button><button id="hkLin">linear</button></span></div>
+      <div class="fig-cap"><b>Fig. 6 — The Hockey Stick: world GDP per person, year 1 to 2026</b> (1990 intl.
+      dollars, Maddison-based estimates). On a linear scale, 1,800 years of human striving vanish into a flat
+      line — toggle it and feel the violence of the break. This single curve is the deepest fact in economics.</div>
+    </div>
+    <div class="panel">
+      <div class="chartbox tall"><canvas id="chartRates700"></canvas></div>
+      <div class="fig-cap"><b>Fig. 7 — Seven centuries of real interest rates</b> (stylized centennial path
+      after Schmelzing, 2020). Real rates have fallen ~1–2 bp per year since the 1300s as capital grew more
+      abundant and life less risky. The post-2022 jump (red) is either a blip in a 700-year trend — or the
+      beginning of the first secular reversal in the price of time since the Black Death. Few open questions
+      matter more.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="chartbox"><canvas id="chartDebtGDP"></canvas></div>
+      <div class="fig-cap"><b>Fig. 8 — US federal debt / GDP, 1900–2026.</b> Two summits: WWII (119%) and now
+      (~127%) — but the first had victory, demobilization, 4% growth, and a young population on the other side.
+      The current peak is structural: interest outlays now exceed defense spending. History's exit from such
+      peaks has overwhelmingly been the 1940s door — repression and inflation — not repayment.</div>
+    </div>
+    <div class="panel">
+      <div class="chartbox"><canvas id="chartEras"></canvas></div>
+      <div class="fig-cap"><b>Fig. 9 — Reserve-currency hegemonies since 1450</b> (stylized eras, after
+      Dalio/Eichengreen). Average reign ≈ 95 years; the dollar's is ~105 and counting. Transitions historically
+      require both a decaying incumbent <i>and</i> a ready successor with deep, open, trusted capital markets.
+      The euro is fragmented, the renminbi is closed — which is why the current "successor" is partly gold, and
+      why erosion may take decades.</div>
+    </div>
+  </div>
+</div></section>
+<!-- ============ V. PATTERNS ============ -->
+<section id="patterns"><div class="wrap">
+  <div class="sec-num">V.</div>
+  <h2>The Patterns <span class="dash">—</span> What Genuinely Recurs</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">History does not repeat, but its mechanisms do — because the axioms never change. Humans
+  still extrapolate, leverage still amplifies, debts still compound, and confidence still arrives on foot and
+  leaves on horseback. Five cycles have enough independent recurrences to be treated as real machinery rather
+  than numerology. The discipline is knowing the period, the mechanism, and — critically — where the clock
+  stands now.</p>
+
+  <table>
+    <thead><tr><th>Cycle</th><th>Period</th><th>Mechanism</th><th>Position, mid-2026</th></tr></thead>
+    <tbody>
+      <tr><td><b>Business / credit cycle</b><span class="sub">Burns–Mitchell, inventory &amp; rate driven</span></td>
+        <td class="mono">4–8 yrs</td>
+        <td>Easy credit → expansion → tightening → contraction → easing. The central bank's metronome.</td>
+        <td>Late-mid. Curve re-steepened, cuts paused by the oil shock — a cycle being actively distorted by war.</td></tr>
+      <tr><td><b>Long debt cycle</b><span class="sub">Dalio; leverage builds over generations</span></td>
+        <td class="mono">50–80 yrs</td>
+        <td>Each downturn is met with more debt until stimulus stops working and the debt itself must be restructured, inflated, or repressed away.</td>
+        <td>Terminal phase. The 1944 cycle is 82 years old; global debt 305% of GDP; interest costs compounding faster than growth.</td></tr>
+      <tr><td><b>Hegemonic cycle</b><span class="sub">reserve currency &amp; security order</span></td>
+        <td class="mono">~100 yrs</td>
+        <td>Power → reserve currency → exorbitant privilege → overextension (guns + butter on borrowed money) → challenge → transition, usually via war and inflation.</td>
+        <td>Contested incumbency. Dollar at 56.8% of reserves and drifting; no ready successor; gold absorbing the hedge flow.</td></tr>
+      <tr><td><b>Technological surge</b><span class="sub">Perez: installation → crash → deployment</span></td>
+        <td class="mono">~50 yrs</td>
+        <td>Canals (1771), rail (1829), steel (1875), oil/auto (1908), ICT (1971)… each begins with a financial frenzy that overbuilds the infrastructure the golden age later runs on.</td>
+        <td>AI installation frenzy: data-center capex at railroad-mania scale. Perez predicts overshoot and a shakeout <i>before</i> the productivity dividend generalizes.</td></tr>
+      <tr><td><b>Minsky cycle</b><span class="sub">psychology of leverage</span></td>
+        <td class="mono">continuous</td>
+        <td>Stability → confidence → leverage (hedge → speculative → Ponzi finance) → fragility → moment. Operates fractally inside all the others.</td>
+        <td>Speculative-grade. Private credit, sovereign basis trades, and AI-levered equity are the candidate Ponzi-finance pockets.</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="tag">THE MASTER PATTERN</span>How over-indebted sovereigns actually exit</h3>
+  <p>Across five centuries the menu has never changed. There are exactly four exits from a debt peak, and
+  the modern democratic default is the third:</p>
+  <table>
+    <thead><tr><th>Exit</th><th>Historical case</th><th>How it went</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 · Outgrow it</b></td><td class="mono">Britain post-1815</td>
+        <td>260% of GDP worked off over a century of industrial growth and primary surpluses. Requires a productivity revolution and political patience — rare twice.</td></tr>
+      <tr><td><b>2 · Default outright</b></td><td class="mono">Spain ×4 (1500s), Russia 1998, Greece 2012</td>
+        <td>The exit for debts in someone else's currency. Sovereigns borrowing in their own fiat almost never choose it — they own the printing press.</td></tr>
+      <tr><td><b>3 · Repress &amp; inflate</b></td><td class="mono">US/UK 1946–1980</td>
+        <td>Cap rates below inflation, force institutions to hold bonds, let nominal GDP melt the stock: US 119% → 26% while <i>never repaying a dollar</i>. Slow, quiet, regressive — and it works.</td></tr>
+      <tr><td><b>4 · Hyperinflate</b></td><td class="mono">Weimar 1923, Hungary 1946, Zimbabwe 2008</td>
+        <td>Repression losing its brakes: reserved for states with war reparations, collapsed tax systems, or foreign-currency debts. The cautionary, not the base, case.</td></tr>
+    </tbody>
+  </table>
+  <div class="pull">The pattern that explains the most data with the least machinery: <b>inflation is how
+  democracies default.</b> It needs no vote, blames no one specific, and taxes those least able to exit.
+  When you see debt &gt; 120% of GDP, deficits &gt; 5%, and a central bank slow to chase 4% inflation —
+  you are not watching incompetence. You are watching Exit 3.</div>
+
+  <div class="panel">
+    <div class="chartbox"><canvas id="chartGlobalDebt"></canvas></div>
+    <div class="fig-cap"><b>Fig. 10 — Global debt, all sectors, 1999–2026 (IIF-based, ≈$T).</b> The long debt
+    cycle in raw form: each crisis resolved by adding the next layer of leverage — corporate (2000s),
+    sovereign-financial (2010s), sovereign-everything (2020s). $353T and rising ~$25T/yr; the stock now grows
+    faster than the income that services it.</div>
+  </div>
+</div></section>
+
+<!-- ============ VI. BREAKS ============ -->
+<section id="breaks"><div class="wrap">
+  <div class="sec-num">VI.</div>
+  <h2>The Breaks <span class="dash">—</span> Where Patterns Genuinely Fail</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">A framework that only finds cycles is astrology with footnotes. The honest model must mark
+  the discontinuities — events after which the old base rates simply stopped applying — and hold a watchlist
+  of candidate breaks forming now. There have been four true breaks in the system's history; there may be
+  three more in progress.</p>
+
+  <h3><span class="tag">CONFIRMED BREAKS</span></h3>
+  <div class="cards">
+    <div class="card ox"><h4><span class="cn">~1800</span>Escape from Malthus</h4>
+      <p>Ten millennia of zero per-capita growth end. Nothing before 1800 predicts anything after it; every
+      "lesson of history" must be checked for which side of this wall it comes from.</p></div>
+    <div class="card ox"><h4><span class="cn">1971</span>Money Untethered from Matter</h4>
+      <p>For the first time ever, all money everywhere is pure promise. Inflation becomes a permanent policy
+      variable; debt loses its physical anchor; the 50-year credit supercycle since is this break compounding.</p></div>
+    <div class="card ox"><h4><span class="cn">2008</span>The Universal Backstop</h4>
+      <p>Central banks become market-makers of last resort for entire asset classes. Risk pricing is
+      permanently altered: the state's balance sheet now sits silently under private markets, and everyone
+      trades knowing it.</p></div>
+    <div class="card ox"><h4><span class="cn">2020</span>Fiscal–Monetary Fusion</h4>
+      <p>Peacetime deficits at war scale, financed by the central bank, delivered as household cash. The
+      taboo separating the printing press from the treasury — the core lesson of the 1920s — broke in a month
+      and has not been restored.</p></div>
+  </div>
+
+  <h3><span class="tag">CANDIDATE BREAKS · FORMING NOW</span></h3>
+  <div class="cards">
+    <div class="card navy"><h4><span class="cn">CANDIDATE I</span>Capital That Thinks</h4>
+      <p>Every prior technology amplified labor; AI is the first that may <i>substitute</i> for cognition at
+      scale. If so, the wage-based circuit — production pays wages, wages buy production — weakens at its core,
+      and the labor share of income becomes the most important chart in the world. Verdict: watch labor share,
+      white-collar employment rates, and whether AI capex earns its cost of capital.</p></div>
+    <div class="card navy"><h4><span class="cn">CANDIDATE II</span>The Demographic Reversal</h4>
+      <p>The modern economy has never operated with a shrinking workforce except after plagues and wars. China,
+      Japan, Korea, and most of Europe are now in sustained decline; world fertility is at replacement and
+      falling. Axiom V says growth must then come from productivity alone — which collides directly with a debt
+      stock priced on perpetual nominal growth.</p></div>
+    <div class="card navy"><h4><span class="cn">CANDIDATE III</span>The Price of Time Turns</h4>
+      <p>If the post-2022 rise in long real rates is secular — driven by fiscal supply, deglobalization,
+      defense and energy-transition capex, and demographic dissaving — it reverses a 700-year trend (Fig. 7).
+      Every duration-heavy structure built since 1981 (pensions, private equity, housing, sovereign budgets)
+      was calibrated to the old regime.</p></div>
+  </div>
+  <div class="pull">Rule for telling a break from a cycle: a cycle <b>mean-reverts on schedule</b>; a break
+  <b>changes what the mean is</b>. When a variable exits its 50-year range and the standard stabilizers fail
+  twice in a row, stop using the old base rates.</div>
+</div></section>
+
+<!-- ============ VII. FORWARD ============ -->
+<section id="forward"><div class="wrap">
+  <div class="sec-num">VII.</div>
+  <h2>The Generative Model <span class="dash">—</span> Thinking Forward, Not Backward</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">A mental model earns its keep only if it constrains the future. Here is the framework
+  compressed into working machinery: the state variables to watch, the decision tree the system faces, and a
+  simulator you can run with your own assumptions. The core claim: with debt this high, <b>the sovereign
+  inequality r&nbsp;vs&nbsp;g is the master variable</b> — nearly everything else is its derivative.</p>
+
+  <h3><span class="tag">THE DASHBOARD</span>Eight gauges that summarize the system</h3>
+  <table>
+    <thead><tr><th>Gauge</th><th>Reading, mid-2026</th><th>What it decides</th></tr></thead>
+    <tbody>
+      <tr><td><b>r − g</b> (10y real yield vs trend real growth)</td><td class="mono">≈ +2.1% vs ≈ +1.9% → r &gt; g</td>
+        <td>Whether debt compounds autonomously. First sustained crossing since the 1990s — the regime's foundation is cracking.</td></tr>
+      <tr><td><b>Term premium / 30-year yield</b></td><td class="mono">30Y ≈ 5.03%, premium positive again</td>
+        <td>The market's price on fiscal credibility. Sustained &gt;5.5% likely forces the policy response (QE by another name, curve caps).</td></tr>
+      <tr><td><b>Gold vs real yields</b></td><td class="mono">Gold ≈ $4,100–4,500 with real yields ~2% — model-breaking</td>
+        <td>The monetary-credibility tell. Gold rising despite positive real yields = official and private hedging of the ledger itself.</td></tr>
+      <tr><td><b>Energy price level</b></td><td class="mono">Brent fcast ≈ $86 ('26) vs $69 ('25); war scenario $115</td>
+        <td>The thermodynamic tax on everything (Axiom I). Sets the floor under inflation and the ceiling over growth.</td></tr>
+      <tr><td><b>Inflation vs target</b></td><td class="mono">4.2% vs 2% — second wave</td>
+        <td>Whether Exit 3 is operating. Tolerated 3–4% with suppressed rates is repression by definition, whatever it is called.</td></tr>
+      <tr><td><b>Dollar share of reserves</b></td><td class="mono">56.8%, −0.5pt/yr drift</td>
+        <td>The pace of hegemonic erosion. Slope change &gt;1.5pt/yr would signal transition accelerating from drift to event.</td></tr>
+      <tr><td><b>Credit spreads / private credit stress</b></td><td class="mono">Contained, late-cycle complacent</td>
+        <td>The Minsky gauge. The next crisis surfaces where leverage migrated after 2008: outside the regulated banks.</td></tr>
+      <tr><td><b>Labor share &amp; AI capex ROI</b></td><td class="mono">Capex booming; productivity verdict pending</td>
+        <td>Which candidate break (I) resolves. Decides whether the 2030s are a growth miracle or a distribution crisis.</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="tag">THE DECISION TREE</span>Four exits, priced</h3>
+  <p style="font-size:15px">Probabilities are illustrative — they are the author's reading of the framework,
+  stated so they can be argued with. That is what makes a model generative rather than decorative.</p>
+  <div class="dtree">
+    <div class="dnode"><div class="dp">P ≈ 20%</div><div class="dt">Outgrow — the AI miracle</div>
+      <p>Productivity jumps to 3%+, g &gt; r returns, debt ratios melt benignly as in 1950s. Requires the AI
+      capex bet to pay off economy-wide, fast, and broadly. The equity market's implicit base case.</p></div>
+    <div class="dnode hot"><div class="dp">P ≈ 55%</div><div class="dt">Repress &amp; inflate — the 1940s door</div>
+      <p>Inflation tolerated at 3–5%, policy rates held below it, regulatory demand for bonds, occasional
+      yield-curve management. Slow nominal default on savers. The bond and gold markets' implicit base case.</p></div>
+    <div class="dnode"><div class="dp">P ≈ 20%</div><div class="dt">Muddle — extended stagflation</div>
+      <p>No resolution: recurring inflation waves, weak growth, serial mini-crises, rising political
+      volatility. The 1970s replayed at higher debt. Eventually collapses into one of the other exits.</p></div>
+    <div class="dnode"><div class="dp">P ≈ 5%</div><div class="dt">Rupture — disorderly reset</div>
+      <p>A failed Treasury auction dynamic, a derivatives-plumbing accident, or a geopolitical shock that
+      forces overt monetization or restructuring. Low probability, unbounded consequence — the tail that
+      justifies the gold layer of the pyramid.</p></div>
+  </div>
+
+  <h3><span class="tag">THE SIMULATOR</span>Run the sovereign yourself</h3>
+  <p style="font-size:15px">US federal debt held by the public ≈ 102% of GDP. The path obeys one line of
+  arithmetic: <i>debt' = debt × (1+r)/(1+g) + primary&nbsp;deficit</i>. Set real rate, real growth, and the
+  primary deficit (currently ≈3.9% of GDP); the machine does the rest. Notice how narrow the corridor to
+  stability is — and what it takes to replay 1946–1980.</p>
+  <div class="panel">
+    <div class="presets">
+      <button class="preset" data-r="2.1" data-g="1.9" data-d="3.9">Current path</button>
+      <button class="preset" data-r="-1.5" data-g="3.0" data-d="1.0">1946 repression replay</button>
+      <button class="preset" data-r="2.5" data-g="3.5" data-d="2.5">AI productivity miracle</button>
+      <button class="preset" data-r="3.5" data-g="1.0" data-d="5.0">Stagflation + war fiscal</button>
+    </div>
+    <div class="sim-controls">
+      <div class="sim-ctl"><label>Real interest rate (r) <b id="rRead">2.1%</b></label>
+        <input type="range" id="rSlider" min="-2" max="5" value="2.1" step="0.1"></div>
+      <div class="sim-ctl"><label>Real GDP growth (g) <b id="gRead">1.9%</b></label>
+        <input type="range" id="gSlider" min="-1" max="5" value="1.9" step="0.1"></div>
+      <div class="sim-ctl"><label>Primary deficit (% GDP) <b id="dRead">3.9%</b></label>
+        <input type="range" id="dSlider" min="-2" max="8" value="3.9" step="0.1"></div>
+    </div>
+    <div class="chartbox"><canvas id="chartSim"></canvas></div>
+    <div class="sim-read" id="simOut"></div>
+    <div class="fig-cap"><b>Fig. 11 — Sovereign debt trajectory, 2026–2056.</b> The gray band marks the
+    120–150% zone where, historically, financing regimes change character. Inflation surprise works through
+    this model by making realized r negative — which is exactly what the repression preset shows.</div>
+  </div>
+
+  <h3><span class="tag">FALSIFIABILITY</span>What this framework forbids</h3>
+  <p>A model that explains everything predicts nothing. This one stakes claims. It expects: <b>(1)</b> inflation
+  in the US settling above target on average for the rest of the decade, with policy rates that chronically
+  under-chase it; <b>(2)</b> gold continuing to re-rate relative to real-yield models while central-bank buying
+  persists; <b>(3)</b> some form of yield-curve management or regulatory bond-demand engineering before 2030 if
+  the 30-year sustains above ~5.5%; <b>(4)</b> the dollar's reserve share eroding but not collapsing absent a
+  successor. It would be <i>broken</i> by: five years of 2% inflation with balanced primary budgets; a sustained
+  return to g &gt; r through demonstrated AI productivity at the macro level (in which case the 20% branch was
+  the truth and this was a bond-bear's framework); or gold collapsing back onto its pre-2022 real-yield leash.
+  Mark these. A framework unwilling to die is not a framework — it is a faith.</p>
+</div></section>
+
+<!-- ============ VIII. DEEPER ============ -->
+<section id="deeper" style="border-bottom:none"><div class="wrap">
+  <div class="sec-num">VIII.</div>
+  <h2>Going Deeper <span class="dash">—</span> Method, Canon, Instruments</h2>
+  <div class="sec-rule"></div>
+  <p class="lead">Depth in economics is not accumulating opinions; it is acquiring instruments. Three habits
+  of method, a reading ladder ordered by load-bearing capacity, and the primary data sources this atlas
+  draws from.</p>
+
+  <h3><span class="tag">METHOD</span>Three habits that do most of the work</h3>
+  <div class="cards">
+    <div class="card"><h4><span class="cn">HABIT I</span>Think in balance sheets</h4>
+      <p>For any event ask: whose asset, whose liability, who bears the duration, who is the marginal buyer?
+      Sectoral balances must sum to zero — a government deficit <i>is</i> the private sector's surplus, to the
+      penny. Half of macro commentary dies on contact with this identity.</p></div>
+    <div class="card"><h4><span class="cn">HABIT II</span>Separate stocks from flows</h4>
+      <p>Debt is a stock; deficit is a flow. Wealth is a stock; income is a flow. Crises are usually a stock
+      problem (too many claims) misdiagnosed as a flow problem (not enough demand) — or vice versa. The cure
+      for one poisons the other.</p></div>
+    <div class="card"><h4><span class="cn">HABIT III</span>Trace the energy &amp; find the constraint</h4>
+      <p>Behind every financial flow is a physical one. When finance and physics disagree, physics wins with a
+      lag — that lag is where bubbles live. In any system, find the binding constraint (energy, capital, trust,
+      demographics); everything else is slack variables.</p></div>
+  </div>
+
+  <h3><span class="tag">THE CANON</span>A reading ladder, in load order</h3>
+  <div class="shelf">
+    <div class="bk"><b>Smil — Energy and Civilization</b><i>Axiom I at book length: history as energy transitions.</i></div>
+    <div class="bk"><b>Graeber — Debt: The First 5,000 Years</b><i>Demolishes the barter myth; money as social ledger.</i></div>
+    <div class="bk"><b>Mehrling — The New Lombard Street</b><i>The hierarchy of money and the dealer system. Section II's engine room.</i></div>
+    <div class="bk"><b>Eichengreen — Exorbitant Privilege</b><i>The dollar system: rise, mechanics, rivals.</i></div>
+    <div class="bk"><b>Kindleberger — Manias, Panics, and Crashes</b><i>The Minsky cycle across four centuries of case law.</i></div>
+    <div class="bk"><b>Dalio — Principles for the Changing World Order</b><i>Long debt and hegemonic cycles, with data. Read critically — it is a thesis, not a law.</i></div>
+    <div class="bk"><b>Perez — Technological Revolutions and Financial Capital</b><i>Why bubbles build infrastructure; the AI boom's best prior.</i></div>
+    <div class="bk"><b>Reinhart &amp; Rogoff — This Time Is Different</b><i>Eight centuries of sovereign default and repression, quantified.</i></div>
+    <div class="bk"><b>North — Institutions, Institutional Change…</b><i>Axiom VI: rules as the deep variable.</i></div>
+    <div class="bk"><b>Clark — A Farewell to Alms</b><i>The Malthusian world and the 1800 break, uncomfortably argued.</i></div>
+    <div class="bk"><b>Soros — The Alchemy of Finance</b><i>Reflexivity from a practitioner who traded on it.</i></div>
+    <div class="bk"><b>Pozsar — Global Money Notes (Credit Suisse archive)</b><i>The four prices of money; the plumbing in real time.</i></div>
+  </div>
+
+  <h3><span class="tag">INSTRUMENTS</span>Primary data, no intermediaries</h3>
+  <p style="font-size:15px">FRED (St. Louis Fed) for anything US; IMF WEO &amp; COFER databases; BIS for
+  derivatives, FX turnover, and credit gaps; IIF Global Debt Monitor; the Maddison Project for deep history;
+  Our World in Data for energy and demographics; the US Treasury's daily yield curve and Debt-to-the-Penny;
+  central-bank balance sheets published weekly (H.4.1). The discipline: read the release, not the article
+  about the release.</p>
+
+  <h3><span class="tag">TEN QUESTIONS</span>A stress test for any macro narrative — including this one</h3>
+  <p style="font-size:15.5px">1 · Whose balance sheet absorbs the loss? 2 · Is the claimed problem a stock or
+  a flow? 3 · What does it imply for r−g, and is that priced? 4 · What energy path does it silently assume?
+  5 · Which side of the 1800 break do its historical analogies come from? 6 · What belief is load-bearing,
+  and what data would break it? 7 · Who is the marginal buyer of the relevant asset, and are they price-
+  sensitive? 8 · Is this a cycle position or a regime change — and what would distinguish them? 9 · What
+  would the narrator lose by being wrong? 10 · If it is obvious, why is it not already in the price?</p>
+</div></section>
+
+<footer><div class="wrap">
+  <h4>Sources &amp; Honesty Notes</h4>
+  <p>Live series (yield curve, CPI, fed funds, unemployment) stream from Financial Modeling Prep via the US
+  Treasury and BLS, refreshed each time this page opens; if the feed is unavailable the page falls back to the
+  embedded June 10, 2026 snapshot. Point-in-time figures: IIF Global Debt Monitor (global debt ≈$353T, ~305%
+  of GDP); IMF World Economic Outlook, April 2026 (<i>Global Economy in the Shadow of War</i> — world GDP
+  ≈$123T, growth 3.1%); IMF COFER Q4-2025 (dollar share 56.77%); US Treasury Debt-to-the-Penny (gross debt
+  $39.24T, June 2026); Federal Reserve H.4.1 (balance sheet $6.71T); World Bank Commodity Markets Outlook,
+  April 2026 (energy shock, Brent forecasts). Historical series are estimates, clearly stylized where so
+  labeled: Maddison Project (GDP per capita), Schmelzing (2020) for the 700-year rate trend, BIS for
+  derivatives notionals and FX turnover, Savills for global real estate, Dalio/Eichengreen for reserve-currency
+  eras. Magnitudes in the pyramid are order-of-scale, not audited. The probabilities in Section VII are a
+  point of view, deliberately falsifiable. Nothing here is investment advice; it is a map, and the territory
+  always wins.</p>
+  <div class="fin">— Built June 2026. The machine will have changed by the time you reread this; the axioms will not. —</div>
+</div></footer>
+<script>
+(function(){
+'use strict';
+/* ================= palette & chart defaults ================= */
+const C = {ink:'#221c12', muted:'#75695a', faint:'#9c8f7c', line:'#e4dac4',
+  gold:'#9a6b1f', goldB:'#b8860b', ox:'#8c3a2e', teal:'#2b6663', navy:'#3a4a6b', green:'#4a6741'};
+Chart.defaults.font.family = "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif";
+Chart.defaults.font.size = 12.5;
+Chart.defaults.color = C.muted;
+Chart.defaults.borderColor = 'rgba(212,200,173,.55)';
+Chart.defaults.plugins.legend.labels.boxWidth = 12;
+Chart.defaults.plugins.legend.labels.boxHeight = 12;
+Chart.defaults.animation.duration = 700;
+const NOFILL = {pointRadius:0, pointHitRadius:8, tension:.3, borderWidth:2.5};
+
+/* ================= embedded snapshot (fallback) ================= */
+const SNAP = {
+  date:'2026-06-10',
+  curve: {labels:['1M','3M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'],
+          vals:[3.69,3.79,3.82,3.90,4.13,4.17,4.27,4.40,4.55,5.04,5.03]},
+  cpi: [ /* date, index */
+    ['2024-01',309.698],['2024-02',310.967],['2024-03',312.345],['2024-04',313.023],['2024-05',313.175],
+    ['2024-06',313.044],['2024-07',313.569],['2024-08',314.062],['2024-09',314.732],['2024-10',315.631],
+    ['2024-11',316.528],['2024-12',317.604],['2025-01',318.961],['2025-02',319.679],['2025-03',319.785],
+    ['2025-04',320.302],['2025-05',320.62],['2025-06',321.435],['2025-07',322.169],['2025-08',323.291],
+    ['2025-09',324.245],['2025-11',325.063],['2025-12',326.031],['2026-01',326.588],['2026-02',327.46],
+    ['2026-03',330.293],['2026-04',332.407],['2026-05',333.979]],
+  ff: 3.63, unemp: 4.3
+};
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const charts = {};
+function mk(id, cfg){ const el = $(id); if(!el) return null; charts[id] = new Chart(el, cfg); return charts[id]; }
+function yoy(pairs){ // pairs: [['YYYY-MM', idx],...] sorted ascending
+  const map = Object.fromEntries(pairs);
+  const out = [];
+  for(const [d,v] of pairs){
+    const y = +d.slice(0,4), m = +d.slice(5,7);
+    const prev = (y-1) + '-' + String(m).padStart(2,'0');
+    if(map[prev]) out.push([d, (v/map[prev]-1)*100]);
+  }
+  return out;
+}
+
+/* ================= Fig 1 — yield curve ================= */
+mk('chartCurve', {type:'line', data:{labels:SNAP.curve.labels, datasets:[{
+    label:'UST yield (%)', data:SNAP.curve.vals, borderColor:C.gold,
+    backgroundColor:'rgba(154,107,31,.10)', fill:true, ...NOFILL, pointRadius:3, pointBackgroundColor:C.gold}]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, title:{display:true, text:'US Treasury yield curve — the price of time, 1 month to 30 years', color:C.ink, font:{size:13.5, style:'italic'}}},
+    scales:{y:{min:3.4, ticks:{callback:v=>v.toFixed(1)+'%'}}, x:{grid:{display:false}}}}});
+
+/* ================= Fig 2 — CPI yoy ================= */
+(function(){
+  const s = yoy(SNAP.cpi);
+  mk('chartCPI', {type:'line', data:{labels:s.map(p=>p[0]), datasets:[
+      {label:'CPI yoy (%)', data:s.map(p=>p[1]), borderColor:C.ox, backgroundColor:'rgba(140,58,46,.08)', fill:true, ...NOFILL},
+      {label:'2% target', data:s.map(()=>2), borderColor:C.faint, borderDash:[5,5], borderWidth:1.5, pointRadius:0}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, title:{display:true, text:'US CPI inflation, year over year — the second wave', color:C.ink, font:{size:13.5, style:'italic'}}},
+      scales:{y:{ticks:{callback:v=>v.toFixed(1)+'%'}}, x:{grid:{display:false}, ticks:{maxTicksLimit:8}}}}});
+})();
+
+/* ================= Fig 3 — reserves doughnut ================= */
+mk('chartReserves', {type:'doughnut', data:{labels:['US dollar 56.8%','Euro 20.3%','Yen 5.7%','Sterling 4.9%','Renminbi 2.0%','Other 10.3%'],
+    datasets:[{data:[56.8,20.3,5.7,4.9,2.0,10.3],
+      backgroundColor:[C.gold,C.teal,C.navy,C.ox,'#7a5c2e','#c5b89a'], borderColor:'#fffdf6', borderWidth:2}]},
+  options:{responsive:true, maintainAspectRatio:false, cutout:'58%',
+    plugins:{legend:{position:'right'}, title:{display:true, text:'Official FX reserves by currency, Q4 2025', color:C.ink, font:{size:13.5, style:'italic'}}}}});
+
+/* ================= Fig 4 — dollar share line ================= */
+mk('chartDollarShare', {type:'line', data:{labels:['1999','2004','2009','2014','2016','2018','2020','2022','2024','2026'],
+    datasets:[{label:'USD share of reserves (%)', data:[71.0,65.9,62.1,65.1,65.4,61.7,58.9,58.4,57.8,56.8],
+      borderColor:C.gold, backgroundColor:'rgba(154,107,31,.10)', fill:true, ...NOFILL}]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, title:{display:true, text:'The slow erosion: dollar share of official reserves (IMF COFER)', color:C.ink, font:{size:13.5, style:'italic'}}},
+    scales:{y:{min:50, max:75, ticks:{callback:v=>v+'%'}}, x:{grid:{display:false}}}}});
+
+/* ================= Fig 5 — energy vs GDP ================= */
+mk('chartEnergy', {type:'line', data:{datasets:[
+    {label:'Primary energy (EJ/yr)', data:[[1820,21],[1850,25],[1900,44],[1950,100],[1973,253],[2000,420],[2026,630]].map(p=>({x:p[0],y:p[1]})),
+     borderColor:C.ox, yAxisID:'y', ...NOFILL, pointRadius:3, pointBackgroundColor:C.ox},
+    {label:'World GDP ($T, 1990 intl)', data:[[1820,0.69],[1850,1.1],[1900,2.0],[1950,5.3],[1973,16],[2000,37.1],[2026,88]].map(p=>({x:p[0],y:p[1]})),
+     borderColor:C.teal, yAxisID:'y2', ...NOFILL, pointRadius:3, pointBackgroundColor:C.teal}]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{title:{display:true, text:'Two centuries, one shape: energy in, output out (log scales)', color:C.ink, font:{size:13.5, style:'italic'}}},
+    scales:{x:{type:'linear', min:1810, max:2030, ticks:{callback:v=>v}},
+      y:{type:'logarithmic', position:'left', title:{display:true, text:'EJ / yr'}},
+      y2:{type:'logarithmic', position:'right', grid:{display:false}, title:{display:true, text:'$T'}}}}});
+
+/* ================= Fig 6 — hockey stick w/ toggle ================= */
+const HK = {yrs:[1,1000,1500,1600,1700,1820,1870,1913,1950,1973,2000,2026],
+  pc:[467,453,566,596,615,666,870,1525,2111,4083,6038,10900],
+  pop:[230,270,440,555,600,1042,1276,1793,2528,3923,6144,8120]};
+mk('chartHockey', {type:'line', data:{datasets:[
+    {label:'GDP per person (1990 intl $)', data:HK.yrs.map((y,i)=>({x:y,y:HK.pc[i]})), borderColor:C.gold,
+     backgroundColor:'rgba(154,107,31,.08)', fill:true, yAxisID:'y', ...NOFILL, pointRadius:3, pointBackgroundColor:C.gold},
+    {label:'Population (millions)', data:HK.yrs.map((y,i)=>({x:y,y:HK.pop[i]})), borderColor:C.navy,
+     borderDash:[6,4], yAxisID:'y2', ...NOFILL, pointRadius:0}]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{title:{display:true, text:'Ten thousand years of nothing, then everything', color:C.ink, font:{size:13.5, style:'italic'}}},
+    scales:{x:{type:'linear', min:0, max:2060, ticks:{callback:v=>v}},
+      y:{type:'logarithmic', position:'left', title:{display:true, text:'$ / person (log)'}},
+      y2:{type:'logarithmic', position:'right', grid:{display:false}, title:{display:true, text:'people, M (log)'}}}}});
+function hockeyScale(mode){
+  const ch = charts['chartHockey']; if(!ch) return;
+  ch.options.scales.y.type = mode; ch.options.scales.y2.type = mode;
+  ch.options.scales.y.title.text = mode==='logarithmic' ? '$ / person (log)' : '$ / person';
+  ch.options.scales.y2.title.text = mode==='logarithmic' ? 'people, M (log)' : 'people, M';
+  ch.update();
+  $('hkLog').classList.toggle('on', mode==='logarithmic');
+  $('hkLin').classList.toggle('on', mode!=='logarithmic');
+}
+$('hkLog').onclick = ()=>hockeyScale('logarithmic');
+$('hkLin').onclick = ()=>hockeyScale('linear');
+
+/* ================= Fig 7 — 700 years of real rates ================= */
+(function(){
+  const pts = [[1350,11.0],[1450,9.5],[1550,7.9],[1650,5.8],[1750,4.4],[1850,3.4],[1950,1.8],[2019,-0.5],[2026,2.1]];
+  mk('chartRates700', {type:'line', data:{datasets:[{label:'Global real rate (%, stylized)',
+      data:pts.map(p=>({x:p[0],y:p[1]})), borderColor:C.teal, ...NOFILL, pointRadius:3.5,
+      pointBackgroundColor:pts.map(p=>p[0]>=2019?C.ox:C.teal),
+      segment:{borderColor:ctx=>ctx.p1.parsed.x>=2019?C.ox:C.teal,
+               borderDash:ctx=>ctx.p1.parsed.x>2019?[6,4]:undefined}}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, title:{display:true, text:'The 700-year decline in the price of time — and the question mark (red)', color:C.ink, font:{size:13.5, style:'italic'}}},
+      scales:{x:{type:'linear', min:1300, max:2060, ticks:{callback:v=>v}},
+        y:{ticks:{callback:v=>v+'%'}, grid:{color:ctx=>ctx.tick.value===0?'rgba(140,58,46,.4)':'rgba(212,200,173,.55)'}}}}});
+})();
+
+/* ================= Fig 8 — US debt/GDP ================= */
+(function(){
+  const pts = [[1900,10],[1919,33],[1929,16],[1933,40],[1945,119],[1955,69],[1965,43],[1974,31],[1981,31],[1990,54],[2000,55],[2008,68],[2012,100],[2019,106],[2020,126],[2023,119],[2026,127]];
+  mk('chartDebtGDP', {type:'line', data:{datasets:[{label:'US federal debt / GDP (%)',
+      data:pts.map(p=>({x:p[0],y:p[1]})), borderColor:C.ox, backgroundColor:'rgba(140,58,46,.08)',
+      fill:true, ...NOFILL, pointRadius:0}]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, title:{display:true, text:'Two summits: the war peak (1945) and the peacetime peak (now)', color:C.ink, font:{size:13.5, style:'italic'}}},
+      scales:{x:{type:'linear', min:1900, max:2030, ticks:{callback:v=>v}},
+        y:{ticks:{callback:v=>v+'%'}}}}});
+})();
+
+/* ================= Fig 9 — reserve currency eras ================= */
+mk('chartEras', {type:'bar', data:{labels:['Portugal','Spain','Netherlands','France','Britain','United States'],
+    datasets:[{label:'Reserve era', data:[[1450,1530],[1530,1640],[1640,1720],[1720,1815],[1815,1920],[1920,2026]],
+      backgroundColor:['#c5b89a','#b3a17a','#8f9e8a',C.navy,C.teal,C.gold].map(c=>c+'cc'),
+      borderColor:[ '#c5b89a','#b3a17a','#8f9e8a',C.navy,C.teal,C.gold], borderWidth:1.5, borderSkipped:false, barPercentage:.62}]},
+  options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, title:{display:true, text:'Hegemonic money since 1450 — average reign ≈ 95 years', color:C.ink, font:{size:13.5, style:'italic'}},
+      tooltip:{callbacks:{label:c=>c.raw[0]+' – '+c.raw[1]+'  ('+(c.raw[1]-c.raw[0])+' yrs)'}}},
+    scales:{x:{type:'linear', min:1400, max:2060, ticks:{callback:v=>v}}, y:{grid:{display:false}}}}});
+
+/* ================= Fig 10 — global debt ================= */
+mk('chartGlobalDebt', {type:'bar', data:{labels:['1999','2004','2008','2012','2016','2020','2023','2025','2026'],
+    datasets:[{label:'Global debt, all sectors ($T)', data:[81,120,178,205,235,291,313,348,353],
+      backgroundColor:'rgba(154,107,31,.55)', borderColor:C.gold, borderWidth:1.5, borderRadius:2}]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, title:{display:true, text:'The long debt cycle in one bar chart (IIF-based estimates)', color:C.ink, font:{size:13.5, style:'italic'}},
+      tooltip:{callbacks:{label:c=>'$'+c.parsed.y+'T'}}},
+    scales:{y:{ticks:{callback:v=>'$'+v+'T'}}, x:{grid:{display:false}}}}});
+
+/* ================= Fig 11 — debt simulator ================= */
+const SIM = {d0:102, yr0:2026, horizon:30};
+function simPath(r,g,pb){
+  const out=[{x:SIM.yr0, y:SIM.d0}]; let d=SIM.d0;
+  for(let i=1;i<=SIM.horizon;i++){ d = d*(1+r/100)/(1+g/100) + pb; out.push({x:SIM.yr0+i, y:d}); }
+  return out;
+}
+mk('chartSim', {type:'line', data:{datasets:[
+    {label:'Debt / GDP path', data:simPath(2.1,1.9,3.9), borderColor:C.ox, borderWidth:3, pointRadius:0, tension:.25},
+    {label:'120%', data:[{x:2026,y:120},{x:2056,y:120}], borderColor:'rgba(140,58,46,0)', pointRadius:0, fill:false},
+    {label:'regime-change zone', data:[{x:2026,y:150},{x:2056,y:150}], borderColor:'rgba(140,58,46,0)',
+     backgroundColor:'rgba(156,143,124,.16)', pointRadius:0, fill:'-1'}]},
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, title:{display:true, text:'US debt held by the public, projected — debt′ = debt·(1+r)/(1+g) + deficit', color:C.ink, font:{size:13.5, style:'italic'}},
+      tooltip:{filter:i=>i.datasetIndex===0, callbacks:{label:c=>c.parsed.y.toFixed(0)+'% of GDP'}}},
+    scales:{x:{type:'linear', min:2026, max:2056, ticks:{callback:v=>v}},
+      y:{min:0, max:260, ticks:{callback:v=>v+'%'}}}}});
+function runSim(){
+  const r=+$('rSlider').value, g=+$('gSlider').value, pb=+$('dSlider').value;
+  $('rRead').textContent=r.toFixed(1)+'%'; $('gRead').textContent=g.toFixed(1)+'%'; $('dRead').textContent=pb.toFixed(1)+'%';
+  const path=simPath(r,g,pb), end=path[path.length-1].y;
+  const ch=charts['chartSim']; ch.data.datasets[0].data=path; ch.update();
+  const rg=(r-g);
+  let verdict;
+  if(end<70) verdict='The 1946–1980 outcome: the debt melts. Note what it required — and who paid (holders of bonds and cash).';
+  else if(end<120) verdict='Broadly stable. This corridor is narrow: it demands either near-balanced primary budgets or g comfortably above r, sustained for decades.';
+  else if(end<170) verdict='Drifting into the regime-change zone, where history says financing arrangements — not just numbers — start to change: captive buyers, curve management, inflation tolerance.';
+  else verdict='Compounding runaway. No sovereign rides this path passively to its end; one of the four exits is forced long before 2056.';
+  $('simOut').innerHTML='By 2056: <b>'+end.toFixed(0)+'% of GDP</b> &nbsp;·&nbsp; r−g = <b>'+(rg>0?'+':'')+rg.toFixed(1)+'pp</b>. '+verdict;
+}
+['rSlider','gSlider','dSlider'].forEach(id=>$(id).addEventListener('input', runSim));
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click', ()=>{
+  $('rSlider').value=b.dataset.r; $('gSlider').value=b.dataset.g; $('dSlider').value=b.dataset.d; runSim();
+}));
+runSim();
+
+/* ================= credit creation slider ================= */
+function runCap(){
+  const k=+$('capSlider').value;
+  $('capRead').textContent=k.toFixed(1).replace(/\.0$/,'')+'%';
+  const mult=(1/(k/100));
+  $('capOut').innerHTML='At a '+k.toFixed(1).replace(/\.0$/,'')+'% capital ratio, <b>$1</b> of bank equity can support <b>$'+mult.toFixed(2)+'</b> of new credit — and therefore $'+mult.toFixed(2)+' of new money. The money supply is leveraged optimism.';
+}
+$('capSlider').addEventListener('input', runCap); runCap();
+
+/* ================= scrollspy ================= */
+(function(){
+  const links=[...document.querySelectorAll('nav a')];
+  const map={}; links.forEach(a=>map[a.getAttribute('href').slice(1)]=a);
+  const obs=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.remove('on'));
+      const a=map[e.target.id]; if(a) a.classList.add('on'); }});
+  },{rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('section[id]').forEach(s=>obs.observe(s));
+})();
+
+/* ================= live data layer ================= */
+const ECON_TOOL='mcp__df4683f5-ab9f-4865-8cfe-b07205c25155__economics';
+function unwrap(r){
+  if(!r || r.isError) throw new Error('tool error');
+  if(Array.isArray(r.structuredContent)) return r.structuredContent;
+  if(r.structuredContent && Array.isArray(r.structuredContent.result)) return r.structuredContent.result;
+  if(r.content && r.content[0] && r.content[0].text) return JSON.parse(r.content[0].text);
+  throw new Error('unrecognized shape');
+}
+async function goLive(){
+  if(!(window.cowork && window.cowork.callMcpTool)) return;
+  const today=new Date().toISOString().slice(0,10);
+  let any=false, liveDate=SNAP.date;
+  /* --- treasury curve --- */
+  try{
+    const rows=unwrap(await window.cowork.callMcpTool(ECON_TOOL,{endpoint:'treasury-rates'}));
+    if(rows && rows.length){
+      const t=rows[0]; liveDate=t.date; any=true;
+      const vals=[t.month1,t.month3,t.month6,t.year1,t.year2,t.year3,t.year5,t.year7,t.year10,t.year20,t.year30];
+      const ch=charts['chartCurve'];
+      if(ch && vals.every(v=>typeof v==='number')){ ch.data.datasets[0].data=vals; ch.options.scales.y.min=Math.floor(Math.min(...vals)*5)/5 - .2; ch.update(); }
+      $('v10').textContent=t.year10.toFixed(2)+'%';
+      $('v30').textContent=t.year30.toFixed(2)+'%';
+      const sp=Math.round((t.year10-t.year2)*100);
+      $('vSpread').textContent=(sp>=0?'+':'')+sp+' bp';
+      $('vSpread').className='v '+(sp<0?'warn':'');
+      $('v30').className='v '+(t.year30>=5?'warn':'');
+    }
+  }catch(e){}
+  /* --- CPI --- */
+  try{
+    const rows=unwrap(await window.cowork.callMcpTool(ECON_TOOL,{endpoint:'economics-indicators',name:'CPI',country:'US',from_date:'2023-06-01',to_date:today}));
+    if(rows && rows.length){
+      any=true;
+      const pairs=rows.map(r=>[r.date.slice(0,7), r.value]).sort((a,b)=>a[0]<b[0]?-1:1);
+      const s=yoy(pairs);
+      if(s.length){
+        const ch=charts['chartCPI'];
+        if(ch){ ch.data.labels=s.map(p=>p[0]); ch.data.datasets[0].data=s.map(p=>p[1]); ch.data.datasets[1].data=s.map(()=>2); ch.update(); }
+        const last=s[s.length-1][1];
+        $('vCPI').textContent=(last>=0?'+':'')+last.toFixed(1)+'%';
+        $('vCPI').className='v '+(last>3?'warn':(last>2.5?'gold':'ok'));
+      }
+    }
+  }catch(e){}
+  /* --- fed funds --- */
+  try{
+    const rows=unwrap(await window.cowork.callMcpTool(ECON_TOOL,{endpoint:'economics-indicators',name:'federalFunds',country:'US',from_date:'2025-06-01',to_date:today}));
+    if(rows && rows.length){ any=true; $('vFF').textContent=rows[0].value.toFixed(2)+'%'; }
+  }catch(e){}
+  /* --- unemployment --- */
+  try{
+    const rows=unwrap(await window.cowork.callMcpTool(ECON_TOOL,{endpoint:'economics-indicators',name:'unemploymentRate',country:'US',from_date:'2025-06-01',to_date:today}));
+    if(rows && rows.length){
+      any=true; const u=rows[0].value;
+      $('vU').textContent=u.toFixed(1)+'%';
+      $('vU').className='v '+(u>=5?'warn':'ok');
+    }
+  }catch(e){}
+  if(any){
+    const b=$('liveBadge'); b.classList.add('is-live');
+    $('liveText').textContent='LIVE · TREASURY & BLS DATA AS OF '+liveDate.toUpperCase();
+  }
+}
+/* initialize fed funds tile from snapshot, then go live */
+$('vFF').textContent=SNAP.ff.toFixed(2)+'%';
+goLive();
+})();
+</script>
+</body>
+</html>
